@@ -1,90 +1,74 @@
 # Global Technology Layoffs Analytics (2020–2025)
 
-An end-to-end academic Data Analytics project analyzing global technology sector layoffs across **2020–2025**. It combines validated data preparation, Exploratory Data Analysis (EDA), inferential statistical testing, company-clustered regression modeling, and an interactive 6-tab **Streamlit** dashboard built with **Plotly**, **SciPy**, and **Statsmodels**.
+An end-to-end academic Data Analytics project analyzing global technology sector layoffs across **2020–2025**—covering data cleaning, exploratory data analysis, statistical hypothesis testing, an interactive 6-tab **Streamlit** dashboard, and a live **Vercel** web deployment (`https://global-tech-layoffs-dashboard.vercel.app`).
 
-> **Data Transparency Note**: The `813` records in `data/layoffs_clean.csv` (`2020–2025`) are synthetically modeled for academic analysis after excluding `87` records with `Age_Group = "Not Disclosed"` or `Company_Financial_Status = "Unknown"` from the initial `900`-row dataset. All patterns, tests, and regression estimates represent modeled associations rather than causal real-world claims.
-
----
-
-## Project Overview & Key Findings
-
-- **Scope**: `813` layoff events across `486` unique companies (`2020–2025`), totaling `1,372,880` employees laid off (`0` missing values, `0` duplicates).
-- **Layoff Severity**: Median `15.32%` (IQR `9.61%–25.81%`), Mean `19.44%`, Mode `8.32%`, with `Employees_Laid_Off` heavily right-skewed (`8` to `31,376`; top 10% of events account for `59.56%` of total layoffs).
-- **Peak & Shifting Drivers**: `2023` is the peak year (`240` records, `449,520` laid off). `Cost Cutting` is the top overall reason (`20.8%`), while `Automation / AI Adoption` climbs to `39.4%` of layoffs in `2025`.
-- **Scale vs. Severity**: `Startups` take steeper median proportional cuts (`30.65%`) than `Mid-size` (`15.61%`) and `Large Enterprise` (`8.69%`) firms (Kruskal-Wallis $H = 421.27$, $p = 3.33 \times 10^{-92}$, $\epsilon^2 = 0.5176$), while large enterprises drive total headcount volume.
-- **Financial Health Impact**: `Financially Unstable` (`19.92%`) and `Loss-making` (`18.96%`) companies cut significantly higher median percentages than `Profitable` (`10.78%`) firms ($H = 104.25$, $p = 1.22 \times 10^{-21}$).
-
----
-
-## Features
-
-### Interactive Streamlit Dashboard (`dashboard/app.py`)
-- **Global Sidebar Filters**: Dynamically slice the entire dashboard by `Year`, `Country`, `Industry`, `Company Size`, and `Financial Status`.
-- **Live KPI Summary Row**: Displays `Total Laid Off` (with YoY delta), `Records` (with average per event), `Unique Companies`, `Median Layoff %`, and `Weighted Layoff %`.
-- **6 Interactive Analysis Tabs**:
-  1. **Overview**: Yearly layoff volume vs. median layoff % combo chart, geographic choropleth map by country, and industry headcount ranking.
-  2. **Why (Drivers)**: Primary layoff reasons ranked by impact, interactive annual reason share (`%`) breakdown, and `Reason × Financial Status` heatmap.
-  3. **Who (Depts & Roles)**: Tagged department impact, top 15 affected job roles, age group distribution (`18–25` to `Above 55`), and `Department × Age Group` heatmap.
-  4. **Companies**: Top 15 affected companies, median layoff % by company size tier, log-scale workforce vs. layoff % bubble chart, and a searchable/filterable record table.
-  5. **Insights & Prevention**: Mitigation strategy impact/frequency chart, `Reason × Potential Mitigation` heatmap, and 6 live data-backed finding cards (`Peak Annual Layoffs`, `Country Share`, `Industry Total`, `Top Driver`, `Top 10% Event Share`, `Most Recommended Mitigation`).
-  6. **Statistical Analysis**: Live `Mean`, `Median`, `Mode`, `Std Dev`, `IQR`, and `Skewness` metrics, full numeric/quantile table, categorical modes, Spearman rank correlation heatmap, Kruskal-Wallis + Holm-adjusted Mann-Whitney tests, Chi-Square + Cramér's V, and company-clustered logit regression (`R² = 0.561`).
-
-### Supporting Analysis & Reports
-- **EDA Notebook (`notebooks/eda.ipynb`)** & **Charts (`reports/charts/`)**: 16 static PNG visualizations plus an interactive Sankey diagram (`17_sankey_industry_reason_mitigation.html`).
-- **Automated Scripts (`scripts/`)**: Reproducible scripts for dataset validation (`phase1_prepare.py`), notebook generation (`generate_eda_notebook.py`), and statistical reporting (`phase5_stats.py` → `reports/analysis.md`).
+> **Data Transparency Note**: The `813` records in `data/layoffs_clean.csv` (`2020–2025`) are synthetically modeled for academic analytics after excluding `87` records with `Age_Group = "Not Disclosed"` or `Company_Financial_Status = "Unknown"` during initial data cleaning. Treat all patterns and regression estimates as modeled associations rather than causal real-world claims.
 
 ---
 
 ## Project Structure
 
 ```text
-├── dashboard/app.py                 # 6-tab interactive Streamlit dashboard
-├── data/layoffs_clean.csv           # Validated dataset (813 rows × 18 columns)
-├── notebooks/eda.ipynb              # Exploratory Data Analysis notebook
+├── data/
+│   └── layoffs_clean.csv                      # Consolidated primary analysis dataset (813 rows × 18 cols)
+├── dashboard/
+│   └── app.py                                 # Interactive 6-tab Streamlit dashboard (local)
+├── public/
+│   ├── index.html                             # Static 6-tab Plotly.js web dashboard (Vercel)
+│   └── data/                                  # Chunked JSON data + regression summary for Vercel
+├── notebooks/
+│   └── eda.ipynb                              # Phase 2 exploratory chart catalogue notebook
 ├── reports/
-│   ├── data_quality_note.md         # Validation checks & data caveats
-│   ├── analysis.md                  # Full statistical & regression report
-│   └── charts/                      # 16 PNG charts + interactive Sankey HTML
-├── scripts/                         # Validation, EDA & statistical scripts
-└── requirements.txt                 # Python dependencies
+│   ├── data_quality_note.md                   # Phase 1 validation checks & caveats
+│   ├── analysis.md                            # Phase 5 inferential statistics & regression report
+│   └── charts/                                # 16 saved PNG charts + 1 interactive Sankey HTML
+├── scripts/
+│   ├── phase1_prepare.py                      # Validates consolidated dataset & generates data quality note
+│   ├── generate_eda_notebook.py               # Reproducible generator for notebooks/eda.ipynb
+│   ├── phase5_stats.py                        # Statistical tests & regression report generator
+│   └── build_web_data.py                      # Exports public/data JSON files for Vercel
+├── vercel.json                                # Vercel static deployment config
+├── plan.md                                    # Full 5-phase project execution plan
+├── requirements.txt                           # Python dependencies
+└── .gitignore
 ```
 
 ---
 
-## How to Run with Streamlit
+## Key Dataset Highlights (`data/layoffs_clean.csv`)
 
-### Prerequisites
-- **Python 3.11+**
+- **Scope**: `813` layoff events across `486` unique companies (`2020–2025`)
+- **Total Employees Laid Off**: `1,372,880` (`0` missing values, `0` duplicates)
+- **Layoff Severity**: Median `15.32%` (IQR `9.61%–25.81%`), Mean `19.44%`, Mode `8.32%`
+- **Peak Year**: `2023` (`449,520` laid off across `240` records), with `Automation / AI Adoption` rising to `39.4%` of layoffs in `2025`
+- **Scale vs. Severity**: `Startups` experience steeper median percentage cuts (`30.65%`) than `Mid-size` (`15.61%`) and `Large Enterprise` (`8.69%`) firms (Kruskal-Wallis $H = 421.27$, $p = 3.33 \times 10^{-92}$, $\epsilon^2 = 0.5176$), while large enterprises drive total headcount volume
+- **Concentration**: The largest 10% of records account for `59.56%` of total layoffs
 
-### 1. Install Dependencies
-**Windows (PowerShell):**
+---
+
+## Dashboard Pages (`dashboard/app.py`)
+
+Includes global sidebar filters (`Year`, `Country`, `Industry`, `Company Size`, `Financial Status`) and top-level KPI cards (`Total Laid Off`, `Records`, `Unique Companies`, `Median Layoff %`, `Weighted Layoff %`):
+
+1. **Overview**: Yearly volume vs. median layoff % combo chart, geographic choropleth map, and industry bar chart.
+2. **Why (Drivers)**: Primary layoff reasons ranking, interactive dropdown-filtered annual reason share (`%`), and `Reason × Financial Status` heatmap.
+3. **Who (Depts & Roles)**: Tagged department impact, top 15 job roles, age group distribution, and `Department × Age Group` heatmap.
+4. **Companies**: Top 15 companies, median layoff % by company size, log-scale workforce vs. layoff % bubble chart, and searchable detail table.
+5. **Insights & Prevention**: Mitigation strategy impact/frequency bar chart, `Reason × Mitigation` heatmap, and 6 dynamic `Finding → Evidence → Caveat & Action` cards.
+6. **Statistical Analysis**: Dynamic `Mean`, `Median`, `Mode`, `Std Dev`, `IQR`, `Skewness`, full numeric/quantile table, categorical modes, Spearman rank correlation matrix, Kruskal-Wallis tests, Chi-Square + Cramér's V, and company-clustered logit regression.
+
+---
+
+## Quick Start
+
 ```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-**macOS / Linux:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+# 1. Install dependencies (Python 3.11+)
 pip install -r requirements.txt
-```
 
-### 2. Launch the Dashboard
-**Windows (PowerShell):**
-```powershell
-.venv\Scripts\python.exe -m streamlit run dashboard/app.py
-```
-
-**macOS / Linux:**
-```bash
-python -m streamlit run dashboard/app.py
-```
-
-Open **http://localhost:8501** in your browser to explore the dashboard.
-
-### 3. (Optional) Re-run Validation & Statistical Scripts
-```bash
+# 2. (Optional) Re-run Phase 1 preparation & Phase 5 statistical report
 python scripts/phase1_prepare.py
 python scripts/phase5_stats.py
+
+# 3. Launch the interactive Streamlit dashboard
+python -m streamlit run dashboard/app.py
 ```
